@@ -601,6 +601,17 @@
                                 </option>
                             <?php endforeach; ?>
                         </select>
+                        <input type="hidden" name="servicos_name" id="servicos_name">
+<script>
+    const selectServico = document.getElementById('servico');
+    const servicoNameInput = document.getElementById('servicos_name');
+
+    selectServico.addEventListener('change', function () {
+        const selectedOption = this.options[this.selectedIndex];
+        servicoNameInput.value = selectedOption.text;
+    });
+</script>
+
                     </div>
                 </div>
                 

@@ -2,6 +2,8 @@
 // Adicionar no início para evitar erro de memória
 ini_set('memory_limit', '512M');
 require '../api/painel_back.php'; 
+$linkIndicacao = 'https://clubeindicacoes.iagomuniz.com.br/i/' . $user['codigo_indicacao'];
+
 ?>
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -1246,7 +1248,8 @@ $usuarioLogado = isset($_SESSION['usuario']) ? $_SESSION['usuario'] : null;
         <h2><i class="fas fa-link"></i> Seu Link de Indicação</h2>
         <div class="referral-code-container">
             <div class="referral-info">
-                <div class="referral-link"><code>https://clubeindicacoes.iagomuniz.com.br/indicado.php?ref=<?= htmlspecialchars($id ?? '') ?></code></div>
+                <div class="referral-link"><code><?= htmlspecialchars($linkIndicacao) ?></code>
+</div>
             </div>
             <button class="copy-btn" id="copyBtn">
                 <i class="far fa-copy"></i> Copiar Link
@@ -1383,8 +1386,8 @@ function editarCampo(campo) {
 
 // Copiar código
 document.getElementById('copyBtn').addEventListener('click', async function() {
-    const referralCode = '<?= htmlspecialchars($id ?? '') ?>';
-    const link = `https://clubeindicacoes.iagomuniz.com.br/indicado.php?ref=${referralCode}`;
+    const referralCode = '<?= htmlspecialchars($user['codigo_indicacao']) ?>';
+    const link = `https://clubeindicacoes.iagomuniz.com.br/i/${referralCode}`;
     
     try {
         await navigator.clipboard.writeText(link);
@@ -1416,9 +1419,9 @@ document.getElementById('copyBtn').addEventListener('click', async function() {
 document.querySelectorAll('.share-btn').forEach(button => {
     button.addEventListener('click', function() {
         const platform = this.classList[1];
-        const referralCode = '<?= htmlspecialchars($id ?? '') ?>';
-        const link = `https://clubeindicacoes.iagomuniz.com.br/indicado.php?ref=${referralCode}`;
-        const message = `Confira este serviço! Use meu código de indicação: ${referralCode}`;
+        const referralCode = '<?= htmlspecialchars($user['codigo_indicacao']) ?>';
+        const link = `https://clubeindicacoes.iagomuniz.com.br/i/${referralCode}`;
+        const message = `Confira este serviço! Use meu link de indicação: ${referralCode}`;
         
         let shareUrl = '';
         

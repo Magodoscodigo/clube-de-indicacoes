@@ -7,6 +7,36 @@ if (!isset($_SESSION['id'])) {
 }
 
 $id = $_SESSION['id'];
+// ===== BUSCAR NOME + CÓDIGO DO USUÁRIO =====
+$stmt = $pdo->prepare("
+    SELECT nome, codigo_indicacao 
+    FROM usuarios 
+    WHERE id = ?
+");
+$stmt->execute([$id]);
+$dadosUsuario = $stmt->fetch(PDO::FETCH_ASSOC);
+
+// ===== GERAR CÓDIGO SE NÃO EXISTIR =====
+if (empty($dadosUsuario['codigo_indicacao'])) {
+
+    function gerarCodigoIndicacao($nome, $id) {
+        $slug = strtolower(preg_replace('/[^a-z0-9]/i', '', $nome));
+        return $slug . '-' . substr(md5($id . time()), 0, 5);
+    }
+
+    $novoCodigo = gerarCodigoIndicacao($dadosUsuario['nome'], $id);
+
+    $upd = $pdo->prepare("
+        UPDATE usuarios 
+        SET codigo_indicacao = ? 
+        WHERE id = ?
+    ");
+    $upd->execute([$novoCodigo, $id]);
+
+    // atualiza variável local
+    $dadosUsuario['codigo_indicacao'] = $novoCodigo;
+}
+
 
 // ===== SALVAR PERFIL =====
 if (isset($_POST['salvar'])) {
@@ -48,7 +78,13 @@ if (isset($_POST['salvar'])) {
 }
 
 // ===== USUÁRIO =====
-$u = $pdo->prepare("SELECT nome, email, telefone, pix, banco, agencia, conta, foto FROM usuarios WHERE id=?");
+$u = $pdo->prepare("
+    SELECT nome, email, telefone, pix, banco, agencia, conta, foto, codigo_indicacao 
+    FROM usuarios 
+    WHERE id=?
+");
+
+
 $u->execute([$id]);
 $user = $u->fetch(PDO::FETCH_ASSOC);
 

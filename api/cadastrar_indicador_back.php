@@ -1,7 +1,7 @@
 <?php
 $html = <<<HTML
 
-<a href="index.php">voltar ao inicio</a>
+
 
 HTML;
 

@@ -401,6 +401,7 @@ nav a.active::after {
 .w-80 { width: 20rem; }
 .w-96 { width: 24rem; }
 .h-10 { height: 2.5rem; }
+.h-10s { height: 5.5rem; }
 .h-14 { height: 3.5rem; }
 .h-20 { height: 5rem; }
 .h-64 { height: 16rem; }

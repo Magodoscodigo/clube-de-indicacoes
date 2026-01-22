@@ -1,26 +1,78 @@
 <?php
 require __DIR__ . '/config.php';
 
+/**
+ * ==========================
+ * RESOLVER INDICADOR
+ * ==========================
+ */
 
-$indicador = $_GET['ref'] ?? 0;
+$codigo = $_GET['codigo'] ?? null;
+$indicador = 1; // fallback padrão
 
-// BUSCA SERVIÃ‡OS CADASTRADOS
-$servicos = $pdo->query("SELECT id, nome FROM servicos ORDER BY nome")->fetchAll(PDO::FETCH_ASSOC);
+if ($codigo) {
+    $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE codigo_indicacao = ?");
+    $stmt->execute([$codigo]);
+    $idIndicador = $stmt->fetchColumn();
 
-if ($_POST) {
-    $stmt = $pdo->prepare("
-        INSERT INTO projetos (indicador_id, nome, email, telefone, servico_id)
-        VALUES (?, ?, ?, ?, ?)
-    ");
-    $stmt->execute([
-        $indicador,
-        $_POST['nome'],
+    if ($idIndicador) {
+        $indicador = (int)$idIndicador;
+    }
+}
+
+// (opcional) salvar na sessão
+$_SESSION['indicador'] = $indicador;
+
+
+/**
+ * ==========================
+ * BUSCA SERVIÇOS
+ * ==========================
+ */
+$servicos = $pdo->query("
+    SELECT id, nome 
+    FROM servicos 
+    ORDER BY nome
+")->fetchAll(PDO::FETCH_ASSOC);
+
+
+/**
+ * ==========================
+ * SALVAR INDICADO
+ * ==========================
+ */
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
+$stmt = $pdo->prepare("
+    INSERT INTO projetos (
+        indicador_id,
+        nome,
+        email,
+        telefone,
+        servico_id,
+        servicos_name
+    ) VALUES (
+        ?, ?, ?, ?, ?, ?
+    )
+");
+
+$stmt->execute([
+    $indicador,
+    trim($_POST['nome']),
+    trim($_POST['email']),
+    trim($_POST['telefone']),
+    (int)$_POST['servico'],
+    trim($_POST['servicos_name'])
+]);
+
+
+    // Email simples (funciona em VPS configurada)
+    mail(
         $_POST['email'],
-        $_POST['telefone'],
-        $_POST['servico']
-    ]);
+        'Recebemos seu contato',
+        'Nossa equipe entrará em contato em breve.'
+    );
 
-    mail($_POST['email'], 'Recebemos seu contato', 'Nossa equipe entrarÃ¡ em contato.');
     echo "Contato enviado com sucesso!";
 }
 ?>
