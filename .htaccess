@@ -1,0 +1,2 @@
+RewriteEngine On
+RewriteRule ^i/([a-zA-Z0-9_-]+)$ indicado.php?codigo=$1 [L,QSA]
