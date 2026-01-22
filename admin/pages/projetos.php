@@ -1,5 +1,5 @@
 <?php 
-// Adicionar no in√≠cio para evitar erro de mem√≥ria
+// Adicionar no inÌcio para evitar erro de memÛria
 ini_set('memory_limit', '512M');
 require '../../api/indicadoress_back.php'; 
 ?>
@@ -8,7 +8,7 @@ require '../../api/indicadoress_back.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Gerenciar Projetos - Sistema de Indica√ß√µes</title>
+    <title>Gerenciar Projetos - Sistema de IndicaÁıes</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <style>
@@ -343,7 +343,7 @@ require '../../api/indicadoress_back.php';
         border-bottom: none;
     }
 
-    /* Estilos espec√≠ficos da tabela */
+    /* Estilos especÌficos da tabela */
     .user-info {
         display: flex;
         align-items: center;
@@ -395,12 +395,16 @@ require '../../api/indicadoress_back.php';
         box-shadow: 0 2px 4px rgba(245, 158, 11, 0.2);
     }
 
-    .badge.pendente {
-        background: linear-gradient(135deg, var(--danger) 0%, var(--danger-dark) 100%);
+    .badge.negociacao {
+        background: orange;
         color: white;
         box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
     }
-
+    .badge.recusado {
+        background-color: red;
+        color: white;
+        box-shadow: 0 2px 4px rgba(239, 68, 68, 0.2);
+    }
     .muted {
         color: var(--gray-400);
         font-style: italic;
@@ -911,7 +915,7 @@ require '../../api/indicadoress_back.php';
     font-weight: 500;
 }
 
-/* Anima√ß√µes */
+/* AnimaÁıes */
 @keyframes fadeIn {
     from {
         opacity: 0;
@@ -952,13 +956,13 @@ require '../../api/indicadoress_back.php';
 <!-- Header Principal -->
 <header class="main-header">
     <div class="header-container">
-        <!-- Logo e T√≠tulo -->
+        <!-- Logo e TÌtulo -->
         <div class="logo-section">
             <div class="logo-icon">
                 <i class="fas fa-project-diagram"></i>
             </div>
             <div class="logo-text">
-                <h1>Club de Indica√ß√µes</h1>
+                <h1>Club de IndicaÁıes</h1>
                 <div class="subtitle">Gerenciamento de Projetos</div>
             </div>
         </div>
@@ -974,7 +978,7 @@ require '../../api/indicadoress_back.php';
 
 <div class="container">
 
-    <!-- Cabe√ßalho da Dashboard -->
+    <!-- CabeÁalho da Dashboard -->
     <div class="dashboard-header">
         <h1><i class="fas fa-list-check"></i> Projetos e Indicados</h1>
         <p>Gerencie todos os projetos e visualize os indicadores associados</p>
@@ -982,7 +986,7 @@ require '../../api/indicadoress_back.php';
 
     <hr class="divider">
 
-    <!-- Filtros e Estat√≠sticas -->
+    <!-- Filtros e EstatÌsticas -->
     <div class="controls">
         <div class="stats-summary">
             <div class="stat-badge">
@@ -1002,12 +1006,13 @@ require '../../api/indicadoress_back.php';
         <div class="filters">
             <select class="filter-select" id="filterStatus" onchange="filterTable()">
                 <option value="">Todos os Status</option>
-                <option value="aberto">Abertos</option>
-                <option value="fechado">Fechados</option>
+                <option value="negociacao">negociaÁ„o</option>
+                <option value="fechado">aceito</option>
+                <option value="recusado">recusados</option>
             </select>
             <select class="filter-select" id="filterPayment" onchange="filterTable()">
                 <option value="">Todos os Pagamentos</option>
-                <option value="pendente">Pendentes</option>
+                <option value="pagar">Pendentes</option>
                 <option value="pago">Pagamentos Devidos</option>
             </select>
         </div>
@@ -1028,11 +1033,13 @@ require '../../api/indicadoress_back.php';
             <thead>
                 <tr>
                     <th>Cliente</th>
+                    <th>Servico</th>
                     <th>Contato</th>
                     <th>Indicador</th>
                     <th>Status</th>
                     <th>Data</th>
-                    <th>A√ß√£o</th>
+                    <th>aceitar</th>
+                    <th>recusar</th>
                     <th>Pagamento</th>
                 </tr>
             </thead>
@@ -1065,6 +1072,14 @@ require '../../api/indicadoress_back.php';
                             </div>
                         </td>
                         <td>
+                            <div class="user-info">
+                                <div class="user-details">
+                                    <span class="user-name"><?= htmlspecialchars($usuario['servico']) ?></span>
+                                    
+                                </div>
+                            </div>
+                        </td>
+                        <td>
                             <div class="user-details">
                                 <span class="user-name"><?= htmlspecialchars($usuario['telefone']) ?></span>
                                 <span class="user-contact"><?= htmlspecialchars($usuario['email']) ?></span>
@@ -1091,9 +1106,19 @@ require '../../api/indicadoress_back.php';
                             <?php endif; ?>
                         </td>
                         <td>
+                            <?php if ($usuario['status'] === 'fechado'): ?>    
                             <span class="badge <?= htmlspecialchars($usuario['status']) ?>">
-                                <?= ucfirst(htmlspecialchars($usuario['status'])) ?>
+                                Aceito
                             </span>
+                            <?php elseif($usuario['status'] === 'recusado'): ?>
+                            <span class="badge <?= htmlspecialchars($usuario['status']) ?>">
+                                recusado
+                            </span>
+                            <?php else: ?>
+                                                        <span class="badge <?= htmlspecialchars($usuario['status']) ?>">
+                                Negociacao
+                            </span>    
+                           <?php endif; ?> 
                             <?php if ($usuario['valor']): ?>
                             <div style="margin-top: 4px; font-size: 13px; color: var(--gray-500);">
                                 R$ <?= number_format($usuario['valor'], 2, ',', '.') ?>
@@ -1111,16 +1136,55 @@ require '../../api/indicadoress_back.php';
                             ?>
                         </td>
                         <td>
-                            <?php if ($usuario['status'] !== 'fechado'): ?>
+                            <?php if ($usuario['status'] !== 'fechado' && $usuario['status'] !== 'recusado' ): ?>
                                 <a class="action-btn btn-confirmar" 
                                    href="fechar.php?id=<?= $usuario['id'] ?>"
                                    title="Fechar projeto">
                                     <i class="fas fa-check"></i> Confirmar
                                 </a>
-                            <?php else: ?>
-                                <span class="muted">Finalizado</span>
+                            <?php elseif($usuario['status'] !== 'recusado'): ?>
+
+                                <span class="muted">Recusado</span>
+                             <?php else:?> 
+                                <span class="muted">Aceito</span>
                             <?php endif; ?>
                         </td>
+<td>
+    <?php if ($usuario['status'] === 'negociacao'): ?>
+
+        <button 
+            class="action-btn btn-recusar"
+            onclick="recusarProjeto(<?= $usuario['id'] ?>)">
+            <i class="fas fa-times"></i> Recusar
+        </button>
+
+    <?php else: ?>
+        <span class="muted"><?= ucfirst($usuario['status']) ?></span>
+    <?php endif; ?>
+</td>
+<script>
+function recusarProjeto(id) {
+    if (!confirm('Deseja RECUSAR este projeto?')) return;
+
+    fetch('../../api/recusar_projetos.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: 'id=' + id
+    })
+    .then(res => res.text())
+    .then(res => {
+        if (res === 'OK') {
+            location.reload(); // ou atualizar sÛ a linha
+        } else {
+            alert(res);
+        }
+    })
+    .catch(() => alert('Erro ao recusar projeto'));
+}
+</script>
+
                         <td>
                             <?php if ($usuario['status'] === 'fechado' && !$usuario['pago'] && $usuario['indicador_id']): ?>
                                 <button class="action-btn btn-pagar"
@@ -1130,7 +1194,7 @@ require '../../api/indicadoress_back.php';
                                             '<?= addslashes($usuario['email_indicador'] ?? '') ?>',
                                             '<?= addslashes($usuario['telefone_indicador'] ?? '') ?>'
                                         )"
-                                        title="Pagar comiss√£o">
+                                        title="Pagar comiss„o">
                                     <i class="fas fa-money-bill-wave"></i> Pagar
                                 </button>
                             <?php elseif ($usuario['status'] === 'fechado' && $usuario['pago']): ?>
@@ -1138,7 +1202,7 @@ require '../../api/indicadoress_back.php';
                                     <i class="fas fa-check"></i> Pago
                                 </span>
                             <?php else: ?>
-                                <span class="muted">‚Äî</span>
+                                <span class="muted">-</span>
                             <?php endif; ?>
                         </td>
                     </tr>
@@ -1153,7 +1217,7 @@ require '../../api/indicadoress_back.php';
                             <div class="empty-state">
                                 <i class="fas fa-clipboard-list"></i>
                                 <p>Nenhum projeto encontrado</p>
-                                <p class="subtext">Quando projetos forem cadastrados, eles aparecer√£o aqui.</p>
+                                <p class="subtext">Quando projetos forem cadastrados, eles aparecer„o aqui.</p>
                             </div>
                         </td>
                     </tr>
@@ -1175,7 +1239,7 @@ require '../../api/indicadoress_back.php';
         <h4><i class="fas fa-user"></i> Dados do Indicador</h4>
         <div class="indicador-info">
             <div class="indicador-details" id="dadosIndicador">
-                <!-- Dados ser√£o preenchidos via JavaScript -->
+                <!-- Dados ser„o preenchidos via JavaScript -->
             </div>
         </div>
     </div>
@@ -1183,7 +1247,7 @@ require '../../api/indicadoress_back.php';
     <div class="modal-section">
         <h4><i class="fas fa-project-diagram"></i> Projetos para Pagamento</h4>
         <div class="projects-list" id="listaProjetos">
-            <!-- Lista de projetos ser√° preenchida via JavaScript -->
+            <!-- Lista de projetos ser· preenchida via JavaScript -->
         </div>
     </div>
     
@@ -1203,7 +1267,7 @@ require '../../api/indicadoress_back.php';
 </div>
 
 <script>
-// Vari√°veis globais
+// Vari·veis globais
 let currentIndicadorId = null;
 let currentIndicadorName = '';
 let currentIndicadorEmail = '';
@@ -1245,7 +1309,7 @@ function filterTable() {
     document.getElementById('fechadosCount').textContent = fechadosCount;
     document.getElementById('abertosCount').textContent = abertosCount;
     
-    // Se n√£o h√° resultados, mostra mensagem
+    // Se n„o h· resultados, mostra mensagem
     if (visibleCount === 0 && rows.length > 0) {
         const tbody = document.querySelector('#projectsTable tbody');
         let emptyRow = tbody.querySelector('.empty-row');
@@ -1289,11 +1353,11 @@ function abrirPagamento(indicadorId, nome, email, telefone) {
         </div>
         <div class="detail-item">
             <span class="detail-label">Email</span>
-            <span class="detail-value">${email || 'N√£o informado'}</span>
+            <span class="detail-value">${email || 'N„o informado'}</span>
         </div>
         <div class="detail-item">
             <span class="detail-label">Telefone</span>
-            <span class="detail-value">${telefone || 'N√£o informado'}</span>
+            <span class="detail-value">${telefone || 'N„o informado'}</span>
         </div>
         <div class="detail-item">
             <span class="detail-label">ID</span>
@@ -1337,11 +1401,11 @@ function carregarProjetosPendentes(indicadorId, nomeIndicador, emailIndicador, t
             </div>
             <div class="detail-item">
                 <span class="detail-label">Email</span>
-                <span class="detail-value">${emailIndicador || 'N√£o informado'}</span>
+                <span class="detail-value">${emailIndicador || 'N„o informado'}</span>
             </div>
             <div class="detail-item">
                 <span class="detail-label">Telefone</span>
-                <span class="detail-value">${telefoneIndicador || 'N√£o informado'}</span>
+                <span class="detail-value">${telefoneIndicador || 'N„o informado'}</span>
             </div>
             <div class="detail-item">
                 <span class="detail-label">ID</span>
@@ -1366,7 +1430,7 @@ function carregarProjetosPendentes(indicadorId, nomeIndicador, emailIndicador, t
         </div>
     `;
     
-    // Desabilitar bot√£o de confirma√ß√£o enquanto carrega
+    // Desabilitar bot„o de confirmaÁ„o enquanto carrega
     if (confirmBtn) {
         confirmBtn.disabled = true;
         confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Carregando...';
@@ -1381,12 +1445,12 @@ function carregarProjetosPendentes(indicadorId, nomeIndicador, emailIndicador, t
             return response.json();
         })
         .then(data => {
-            console.log('‚úÖ Dados recebidos da API:', data);
+            console.log('? Dados recebidos da API:', data);
             
             if (data.success && data.projetos && data.projetos.length > 0) {
                 mostrarProjetos(data, listaProjetos, totalElement, confirmBtn);
                 
-                // Adicionar badge com contagem no t√≠tulo
+                // Adicionar badge com contagem no tÌtulo
                 const modalHeader = document.querySelector('.modal-header h3');
                 if (modalHeader) {
                     // Remove badge anterior se existir
@@ -1410,12 +1474,12 @@ function carregarProjetosPendentes(indicadorId, nomeIndicador, emailIndicador, t
                 }
                 
             } else {
-                // Se n√£o h√° projetos
+                // Se n„o h· projetos
                 listaProjetos.innerHTML = `
                     <div style="text-align: center; padding: 40px; color: var(--gray-500);">
                         <i class="fas fa-check-circle fa-2x" style="color: var(--success);"></i>
                         <p style="margin-top: 10px; font-weight: 600;">Nenhum projeto pendente</p>
-                        <p style="font-size: 14px; margin-top: 5px;">${data.message || 'Todos os projetos j√° foram pagos'}</p>
+                        <p style="font-size: 14px; margin-top: 5px;">${data.message || 'Todos os projetos j· foram pagos'}</p>
                     </div>
                 `;
                 
@@ -1429,7 +1493,7 @@ function carregarProjetosPendentes(indicadorId, nomeIndicador, emailIndicador, t
             }
         })
         .catch(error => {
-            console.error('‚ùå Erro ao carregar projetos:', error);
+            console.error('? Erro ao carregar projetos:', error);
             
             // Fallback com mensagem de erro
             listaProjetos.innerHTML = `
@@ -1437,7 +1501,7 @@ function carregarProjetosPendentes(indicadorId, nomeIndicador, emailIndicador, t
                     <i class="fas fa-exclamation-triangle fa-2x"></i>
                     <p style="margin-top: 10px; font-weight: 600;">Erro ao carregar projetos</p>
                     <p style="font-size: 12px; margin-top: 5px; color: var(--gray-600);">
-                        N√£o foi poss√≠vel conectar com o servidor.
+                        N„o foi possÌvel conectar com o servidor.
                     </p>
                     <p style="font-size: 11px; margin-top: 5px; color: var(--gray-500);">
                         Detalhes: ${error.message}
@@ -1460,7 +1524,7 @@ function carregarProjetosPendentes(indicadorId, nomeIndicador, emailIndicador, t
         });
 }
 
-// Fun√ß√£o para mostrar projetos na tela
+// FunÁ„o para mostrar projetos na tela
 function mostrarProjetos(data, listaProjetos, totalElement, confirmBtn) {
     let total = data.total_comissao || 0;
     let projetosHTML = '';
@@ -1473,11 +1537,11 @@ function mostrarProjetos(data, listaProjetos, totalElement, confirmBtn) {
         // Formatar data
         let dataFormatada = '--/--/----';
         if (projeto.data_fechamento) {
-            // Se a data j√° est√° no formato brasileiro, usar como est√°
+            // Se a data j· est· no formato brasileiro, usar como est·
             if (projeto.data_fechamento.includes('/')) {
                 dataFormatada = projeto.data_fechamento;
             } else {
-                // Se est√° no formato MySQL, converter
+                // Se est· no formato MySQL, converter
                 const dataObj = new Date(projeto.data_fechamento);
                 if (!isNaN(dataObj.getTime())) {
                     dataFormatada = dataObj.toLocaleDateString('pt-BR');
@@ -1485,9 +1549,9 @@ function mostrarProjetos(data, listaProjetos, totalElement, confirmBtn) {
             }
         }
         
-        // Determinar status da comiss√£o
+        // Determinar status da comiss„o
         const comissaoPaga = comissao > 0;
-        const statusComissao = comissaoPaga ? 'Pendente' : 'Aguardando c√°lculo';
+        const statusComissao = comissaoPaga ? 'Pendente' : 'Aguardando c·lculo';
         const statusColor = comissaoPaga ? 'var(--warning)' : 'var(--gray-400)';
         const borderColor = comissaoPaga ? 'var(--warning)' : 'var(--gray-300)';
         const bgColor = index % 2 === 0 ? 'var(--gray-50)' : 'white';
@@ -1522,7 +1586,7 @@ function mostrarProjetos(data, listaProjetos, totalElement, confirmBtn) {
                     </span>
                 </div>
                 <div class="project-details">
-                    <span title="Comiss√£o">
+                    <span title="Comiss„o">
                         <i class="fas fa-percentage"></i> ${porcentagem}%
                     </span>
                     <span title="Valor do projeto">
@@ -1542,7 +1606,7 @@ function mostrarProjetos(data, listaProjetos, totalElement, confirmBtn) {
                 <div style="margin-top: 10px; padding: 8px; background: rgba(245, 158, 11, 0.1); border-radius: 4px;">
                     <small style="color: var(--warning);">
                         <i class="fas fa-info-circle"></i> 
-                        Comiss√£o n√£o calculada. O valor ser√° calculado automaticamente.
+                        Comiss„o n„o calculada. O valor ser· calculado automaticamente.
                     </small>
                 </div>
                 ` : ''}
@@ -1558,7 +1622,7 @@ function mostrarProjetos(data, listaProjetos, totalElement, confirmBtn) {
         maximumFractionDigits: 2 
     })}`;
     
-    // Adicionar descri√ß√£o do total
+    // Adicionar descriÁ„o do total
     const totalContainer = totalElement.parentNode;
     const existingDesc = totalContainer.querySelector('.total-description');
     if (existingDesc) existingDesc.remove();
@@ -1574,7 +1638,7 @@ function mostrarProjetos(data, listaProjetos, totalElement, confirmBtn) {
     totalDesc.innerHTML = `<i class="fas fa-info-circle"></i> Total de ${data.total} projeto(s)`;
     totalContainer.appendChild(totalDesc);
     
-    // Habilitar bot√£o de confirma√ß√£o
+    // Habilitar bot„o de confirmaÁ„o
     if (confirmBtn) {
         confirmBtn.disabled = false;
         confirmBtn.innerHTML = '<i class="fas fa-check"></i> Confirmar Pagamento';
@@ -1588,7 +1652,7 @@ function mostrarProjetos(data, listaProjetos, totalElement, confirmBtn) {
 // Confirmar pagamento
 function confirmarPagamento() {
     if (!currentIndicadorId || !currentIndicadorName) {
-        alert('Erro: Indicador n√£o selecionado.');
+        alert('Erro: Indicador n„o selecionado.');
         return;
     }
     
@@ -1599,9 +1663,9 @@ function confirmarPagamento() {
     const confirmMessage = `CONFIRMAR PAGAMENTO\n\n` +
                          `Indicador: ${currentIndicadorName}\n` +
                          `Valor total: R$ ${total.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n\n` +
-                         `‚ö†Ô∏è  ATEN√á√ÉO:\n` +
-                         `Esta a√ß√£o marcar√° todos os projetos como PAGOS.\n` +
-                         `O indicador ser√° notificado e os registros ser√£o atualizados.\n\n` +
+                         `??  ATEN«√O:\n` +
+                         `Esta aÁ„o marcar· todos os projetos como PAGOS.\n` +
+                         `O indicador ser· notificado e os registros ser„o atualizados.\n\n` +
                          `Deseja continuar?`;
     
     if (!confirm(confirmMessage)) {
@@ -1616,7 +1680,7 @@ function confirmarPagamento() {
     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processando...';
     btn.disabled = true;
     
-    // Enviar requisi√ß√£o
+    // Enviar requisiÁ„o
     fetch(`../../api/processar_pagamento.php?indicador_id=${currentIndicadorId}`, {
         method: 'POST',
         headers: {
@@ -1669,13 +1733,13 @@ function confirmarPagamento() {
                     </p>
                 </div>
                 <p style="font-size: 14px; margin-top: 15px; opacity: 0.9;">
-                    <i class="fas fa-clock"></i> O indicador ser√° notificado em instantes.
+                    <i class="fas fa-clock"></i> O indicador ser· notificado em instantes.
                 </p>
             `;
             
             modalContent.insertBefore(successDiv, modalContent.querySelector('.modal-actions'));
             
-            // Atualizar lista de projetos ap√≥s 3 segundos
+            // Atualizar lista de projetos apÛs 3 segundos
             setTimeout(() => {
                 carregarProjetosPendentes(
                     currentIndicadorId, 
@@ -1685,14 +1749,14 @@ function confirmarPagamento() {
                 );
             }, 3000);
             
-            // Fechar modal ap√≥s 4 segundos e recarregar p√°gina
+            // Fechar modal apÛs 4 segundos e recarregar p·gina
             setTimeout(() => {
                 fecharModal();
                 
-                // Recarregar p√°gina principal ap√≥s o modal ser fechado
+                // Recarregar p·gina principal apÛs o modal ser fechado
                 setTimeout(() => {
                     window.location.reload();
-                }, 500); // Reduzir para 500ms √© suficiente
+                }, 500); // Reduzir para 500ms È suficiente
             }, 4000);
             
         } else {
@@ -1701,7 +1765,7 @@ function confirmarPagamento() {
             btn.disabled = false;
             btn.style.background = originalBackground;
             
-            alert('‚ùå Erro ao processar pagamento:\n' + (data.message || 'Erro desconhecido'));
+            alert('? Erro ao processar pagamento:\n' + (data.message || 'Erro desconhecido'));
         }
     })
 .catch(error => {
@@ -1712,7 +1776,7 @@ function confirmarPagamento() {
     
     
     
-    // For√ßar atualiza√ß√£o da p√°gina imediatamente
+    // ForÁar atualizaÁ„o da p·gina imediatamente
     window.location.reload();
 });
 }
@@ -1722,7 +1786,7 @@ function exportToCSV() {
     const rows = document.querySelectorAll('#projectsTable tbody tr:not([style*="none"])');
     let csv = [];
     
-    // Cabe√ßalhos
+    // CabeÁalhos
     const headers = ['ID', 'Cliente', 'Telefone', 'Email', 'Indicador', 'Status', 'Valor', 'Data', 'Pagamento'];
     csv.push(headers.join(';'));
     
@@ -1732,11 +1796,11 @@ function exportToCSV() {
             const cells = row.querySelectorAll('td');
             const rowData = [];
             
-            // ID (da primeira c√©lula se tiver hashtag)
+            // ID (da primeira cÈlula se tiver hashtag)
             const idMatch = row.textContent.match(/#(\d+)/);
             rowData.push(idMatch ? idMatch[1] : '');
             
-            // Cliente (da primeira c√©lula com nome)
+            // Cliente (da primeira cÈlula com nome)
             const nome = cells[0].querySelector('.user-name')?.textContent || '';
             rowData.push(`"${nome}"`);
             
@@ -1806,9 +1870,9 @@ function exportToCSV() {
     }
 }
 
-// Inicializa√ß√£o
+// InicializaÁ„o
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('‚úÖ Script de projetos carregado');
+    console.log('? Script de projetos carregado');
     
     // Inicializa filtros
     filterTable();
@@ -1823,7 +1887,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Fecha modal ao clicar fora
     document.getElementById('modalOverlay')?.addEventListener('click', fecharModal);
     
-    // Adiciona anima√ß√£o CSS
+    // Adiciona animaÁ„o CSS
     const style = document.createElement('style');
     style.textContent = `
         @keyframes fadeIn {
@@ -1846,7 +1910,7 @@ document.addEventListener('DOMContentLoaded', function() {
     `;
     document.head.appendChild(style);
     
-    // Adiciona tooltips aos bot√µes de a√ß√£o
+    // Adiciona tooltips aos botıes de aÁ„o
     document.querySelectorAll('.btn-pagar, .btn-confirmar').forEach(btn => {
         btn.addEventListener('mouseenter', function() {
             this.style.transform = 'translateY(-2px)';
@@ -1856,7 +1920,7 @@ document.addEventListener('DOMContentLoaded', function() {
         });
     });
     
-    // Log de inicializa√ß√£o
+    // Log de inicializaÁ„o
     console.log(`Projetos na tabela: ${document.querySelectorAll('#projectsTable tbody tr').length}`);
 });
 </script>

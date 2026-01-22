@@ -1,8 +1,8 @@
 <?php
 $host = 'localhost';
-$db   = '';
-$user = '';
-$pass = '';
+$db   = 'indicacoes_sistema';
+$user = 'indica';
+$pass = '12345690';
 
 try {
     $pdo = new PDO(
@@ -14,6 +14,6 @@ try {
         ]
     );
 } catch (PDOException $e) {
-    die("Erro na conexï¿½o: " . $e->getMessage());
+    die("Erro na conexão: " . $e->getMessage());
 }session_start();
 ?>

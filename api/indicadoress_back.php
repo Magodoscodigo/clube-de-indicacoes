@@ -2,7 +2,7 @@
 
 require __DIR__ . '/config.php';
 
-// Verificar se √© admin
+// Verificar se È admin
 
 
 // Primeiro, vamos descobrir quais colunas existem na tabela projetos
@@ -25,7 +25,7 @@ foreach ($possiveis_colunas as $coluna) {
     }
 }
 
-// Construir a query baseada nas colunas dispon√≠veis
+// Construir a query baseada nas colunas disponÌveis
 if ($coluna_cliente) {
     // Temos uma coluna que referencia o cliente
     $query = "SELECT 
@@ -47,7 +47,7 @@ if ($coluna_cliente) {
               LEFT JOIN servicos s ON p.servico_id = s.id
               ORDER BY p.created_at DESC";
 } else {
-    // N√£o temos coluna de cliente, buscar apenas projetos
+    // N„o temos coluna de cliente, buscar apenas projetos
     $query = "SELECT 
                 p.*,
                 i.nome as indicador_nome,
@@ -56,7 +56,8 @@ if ($coluna_cliente) {
                 i.foto as indicador_foto,
                 i.id as indicador_id,
                 s.nome as servico_nome,
-                s.porcentagem
+                s.porcentagem,
+                p.servicos_name
               FROM projetos p
               LEFT JOIN usuarios i ON p.indicador_id = i.id
               LEFT JOIN servicos s ON p.servico_id = s.id
@@ -75,14 +76,14 @@ try {
     $projetos = $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-// DEBUG: Ver os projetos encontrados (remova em produ√ß√£o)
+// DEBUG: Ver os projetos encontrados (remova em produÁ„o)
 // echo '<pre>';
 // echo "Projetos encontrados: " . count($projetos) . "\n";
 // print_r($projetos);
 // echo '</pre>';
 // exit;
 
-// Para compatibilidade com o c√≥digo anterior, mapeamos para a vari√°vel $usuarios
+// Para compatibilidade com o cÛdigo anterior, mapeamos para a vari·vel $usuarios
 $usuarios = [];
 
 if (!empty($projetos)) {
@@ -122,21 +123,22 @@ if (!empty($projetos)) {
             'email_indicador' => $projeto['indicador_email'] ?? '',
             'telefone_indicador' => $projeto['indicador_telefone'] ?? '',
             'foto_indicador' => $projeto['indicador_foto'] ?? 'default.png',
-            'indicador_id' => $projeto['indicador_id'] ?? 0
+            'indicador_id' => $projeto['indicador_id'] ?? 0,
+            'servico' => $projeto['servicos_name'] ?? ""
         ];
         
         $usuarios[] = $usuario;
     }
 }
 
-// Se n√£o encontrou projetos, criar array vazio
+// Se n„o encontrou projetos, criar array vazio
 if (empty($usuarios)) {
     $usuarios = [];
 }
 
-// DEBUG: Ver resultado final (remova em produ√ß√£o)
+// DEBUG: Ver resultado final (remova em produÁ„o)
 // echo '<pre>';
-// echo "Usu√°rios processados: " . count($usuarios) . "\n";
+// echo "Usu·rios processados: " . count($usuarios) . "\n";
 // print_r($usuarios);
 // echo '</pre>';
 // exit;

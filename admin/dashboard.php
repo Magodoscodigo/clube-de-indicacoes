@@ -8,7 +8,7 @@ require '../api/dash_back.php';
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard â€¢ Sistema</title>
+    <title>Dashboard • Sistema</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Fonte -->
@@ -75,7 +75,7 @@ require '../api/dash_back.php';
             color:var(--text);
         }
 
-        /* ConteÃºdo */
+        /* Conteúdo */
         main{
             padding:28px;
         }
@@ -174,8 +174,8 @@ require '../api/dash_back.php';
         }
 
         .ok{ background:rgba(34,197,94,.15); color:var(--success); }
-        .pendente{ background:rgba(250,204,21,.15); color:var(--warning); }
-        .cancelado{ background:rgba(239,68,68,.15); color:var(--danger); }
+        .negociacao{ background:rgba(250,204,21,.15); color:var(--warning); }
+        .recusado{ background:rgba(239,68,68,.15); color:var(--danger); }
 
         @media(max-width:900px){
             .layout{ grid-template-columns:1fr; }
@@ -189,21 +189,21 @@ require '../api/dash_back.php';
 <div class="layout">
     <!-- SIDEBAR -->
     <aside>
-        <div class="brand">CLUBE INDICAÃ‡OES</div>
+        <div class="brand">CLUBE INDICAÇOES</div>
         <nav class="menu">
             <a href="dashboard.php" class="active">Dashboard</a>
-            <a href="pages/projetos.php">Projetos</a>
+            <a href="pages/projetos.php">indicaçoes</a>
             <a href="pages/financeiro.php">Financeiro</a>
             <a href="pages/indicadores.php">Indicadores</a>
-            <a href="pages/cadastrar_servico.php">ServiÃ§os</a>
+            <a href="pages/cadastrar_servico.php">cadastrar Serviços</a>
         </nav>
     </aside>
 
-    <!-- CONTEÃšDO -->
+    <!-- CONTEÚDO -->
     <main>
         <div class="topbar">
-            <h1>VisÃ£o Geral</h1>
-            <div class="user">Bem-vindo, <span class="user-name"><?= htmlspecialchars($user['nome'] ?? 'UsuÃ¡rio') ?></span></div>
+            <h1>Visão Geral</h1>
+            <div class="user">Bem-vindo, <span class="user-name"><?= htmlspecialchars($user['nome'] ?? 'Usuário') ?></span></div>
         </div>
 
         <section class="cards">
@@ -212,7 +212,7 @@ require '../api/dash_back.php';
                 <h2><?= $resumo['quantidade_projetos'] ?? 0 ?></h2>
             </div>
             <div class="card">
-                <span>Media de aprovaÃ§Ã£o por indicaÃ§Ã£o</span>
+                <span>Media de aprovação por indicação</span>
                 <h2><?= isset($resumo['margem_media']) ? number_format($resumo['margem_media'], 1, ',', '.') : '0,0' ?>%</h2>
             </div>
             <div class="card">
@@ -220,19 +220,19 @@ require '../api/dash_back.php';
                 <h2>R$ <?= number_format($resumo['lucro_total'] ?? 0, 2, ',', '.') ?></h2>
             </div>
             <div class="card">
-                <span>Projetos ConcluÃ­dos</span>
+                <span>Projetos Concluídos</span>
                 <h2><?= $resumo['quantidade_projetos'] ?? 0 ?></h2>
             </div>
         </section>
 
         <section class="grid">
   <div class="panel">
-            <h3>Ãšltimos Projetos</h3>
+            <h3>Últimos Projetos</h3>
             <table>
                 <thead>
                     <tr>
                         <th>Projeto</th>
-                        <th>ServiÃ§o</th>
+                        <th>Serviço</th>
                         <th>Indicador</th>
                         <th>Valor</th>
                         <th>Status</th>
@@ -248,21 +248,44 @@ require '../api/dash_back.php';
                                 <td>R$ <?= number_format($projeto['valor'], 2, ',', '.') ?></td>
                                 <td>
                                     <?php 
-                                    $status = strtolower($projeto['status'] ?? 'pendente');
-                                    $status_class = 'pendente'; // padrÃ£o
+                                  //  $status = strtolower($projeto['status'] ?? 'pendente');
+                                  //  $status_class = 'pendente'; // padrão
                                     
-                                    if($projeto['pago'] == 1 || strpos($status, 'conclu') !== false) {
+                                  //  if($projeto['pago'] == 1 || strpos($status, 'conclu') !== false) {
+                                  //      $status_class = 'ok';
+                                  //  } elseif(strpos($status, 'cancel') !== false) {
+                                  //      $status_class = 'cancelado';
+                                  //  } elseif(strpos($status, 'negoci') !== false) {
+                                  //      $status_class = 'negociacao';
+                                  //  } elseif(strpos($status, 'andamento') !== false) {
+                                  //      $status_class = 'pendente';
+                                  //  }
+                                 if ($projeto['status'] === 'necociacao'){
+                                                              
+                                            $pp = 'negociação';
+                                            $status_class = 'pendente';
+
+                                       
+                                  }elseif ($projeto['status'] === 'recusado') {
+                                    $pp = 'recusado';
+                                    $status_class = 'recusado';
+                                  }elseif ($projeto['status'] === 'fechado') {
+                                    if ($projeto['pago'] === 'pago' ) {
+                                        # code...
+                                        $pp = 'pago';
                                         $status_class = 'ok';
-                                    } elseif(strpos($status, 'cancel') !== false) {
-                                        $status_class = 'cancelado';
-                                    } elseif(strpos($status, 'negoci') !== false) {
-                                        $status_class = 'negociacao';
-                                    } elseif(strpos($status, 'andamento') !== false) {
-                                        $status_class = 'pendente';
-                                    }
+                                        
+                                        }else{
+                                            $pp = 'pagamento pendente';
+                                            $status_class = 'ok';
+
+                                        }
+
+                                  }
+                                    
                                     ?>
                                     <span class="status <?= $status_class ?>">
-                                        <?= $projeto['pago'] == 1 ? 'Pago' : ucfirst($projeto['status']) ?>
+                                        <?= $pp ?>
                                     </span>
                                 </td>
                             </tr>
@@ -279,9 +302,9 @@ require '../api/dash_back.php';
             <div class="panel">
                 <h3>Resumo Financeiro</h3>
                 <p style="color:var(--muted); font-size:14px; line-height:1.6">
-                    Receita do mÃªs atual acima da mÃ©dia.<br><br>
-                    <strong style="color:var(--text)">R$ <?= number_format($resumo['lucro_total'] ?? 0, 2, ',', '.') ?></strong> faturados atÃ© agora.
-                   <br> pago em comissÃ£o <strong style="color:var(--text)">  R$ <?= number_format($resumo['total_comissoes'] ?? 0, 2, ',', '.') ?></strong>
+                    Receita do mês atual acima da média.<br><br>
+                    <strong style="color:var(--text)">R$ <?= number_format($resumo['lucro_total'] ?? 0, 2, ',', '.') ?></strong> faturados até agora.
+                   <br> pago em comissão <strong style="color:var(--text)">  R$ <?= number_format($resumo['total_comissoes'] ?? 0, 2, ',', '.') ?></strong>
                 </p>
             </div>
         </section>
