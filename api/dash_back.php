@@ -1,6 +1,7 @@
 <?php
 require __DIR__ . '/config.php';
 
+// ================== SESSÃO ==================
 if (!isset($_SESSION['id'])) {
     header("Location: ../login.php");
     exit;
@@ -8,29 +9,37 @@ if (!isset($_SESSION['id'])) {
 
 // Verifica se é admin
 if (!isset($_SESSION['tipo']) || $_SESSION['tipo'] != 'admin') {
-    header("Location: ../login.php"); // ou ../index.php
+    header("Location: ../login.php");
     exit;
 }
 
-$id = $_SESSION['id'];
+$id   = $_SESSION['id'];
 $tipo = $_SESSION['tipo'];
 
-// ===== USUÁRIO =====
+// ================== USUÁRIO ==================
 $u = $pdo->prepare("SELECT nome, email, telefone, pix, banco, agencia, conta, foto FROM usuarios WHERE id=?");
 $u->execute([$id]);
 $user = $u->fetch(PDO::FETCH_ASSOC);
 
+// 👉 protege sessão quebrada
+if (!$user) {
+    session_destroy();
+    header("Location: ../login.php");
+    exit;
+}
 
+// ================== EXCLUIR ==================
 if (isset($_GET['excluir'])) {
-    $id = (int) $_GET['excluir'];
+    $idExcluir = (int) $_GET['excluir'];
 
     $stmt = $pdo->prepare("DELETE FROM projetos WHERE id = ?");
-    $stmt->execute([$id]);
+    $stmt->execute([$idExcluir]);
 
     header("Location: financeiro.php");
     exit;
 }
 
+// ================== PROJETOS ==================
 $sql = "
 SELECT
     p.id,
@@ -49,9 +58,9 @@ LEFT JOIN usuarios u ON u.id = p.indicador_id
 ";
 
 $stmt = $pdo->query($sql);
-$projetos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+$projetos = $stmt->fetchAll(PDO::FETCH_ASSOC) ?: [];
 
-/* ================= TOTAIS ================= */
+// ================== RESUMO ==================
 $resumo = $pdo->query("
 SELECT
     COUNT(*) AS quantidade_projetos,
@@ -66,11 +75,25 @@ JOIN servicos s ON s.id = p.servico_id
 WHERE p.pago = 1
 ")->fetch(PDO::FETCH_ASSOC);
 
-// Se quiser calcular a margem média de forma mais precisa:
- $resumo['margem_media'] = ($resumo['lucro_total'] / $resumo['total_projetos']) * 100;
+// 👉 garante valores
+$resumo = $resumo ?: [
+    'quantidade_projetos' => 0,
+    'projetos_fechados'   => 0,
+    'ticket_medio'       => 0,
+    'total_projetos'     => 0,
+    'total_comissoes'    => 0,
+    'lucro_total'        => 0,
+    'margem_media'       => 0,
+];
 
+// 👉 evita divisão por zero
+if ($resumo['total_projetos'] > 0) {
+    $resumo['margem_media'] = ($resumo['lucro_total'] / $resumo['total_projetos']) * 100;
+} else {
+    $resumo['margem_media'] = 0;
+}
 
-/* ================= BUSCAR ÚLTIMOS PROJETOS ================= */
+// ================== ÚLTIMOS ==================
 $sql_ultimos = "
 SELECT
     p.id,
@@ -87,5 +110,5 @@ ORDER BY p.id DESC
 LIMIT 5
 ";
 
-$ultimos_projetos = $pdo->query($sql_ultimos)->fetchAll(PDO::FETCH_ASSOC);
+$ultimos_projetos = $pdo->query($sql_ultimos)->fetchAll(PDO::FETCH_ASSOC) ?: [];
 ?>

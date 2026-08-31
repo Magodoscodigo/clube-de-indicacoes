@@ -67,8 +67,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $conta,
                 $pix
             ])) {
-                $msg = "Cadastro enviado com sucesso! Aguarde aprovação, Você recebera uma notificação por email.";
-                echo $html;
+                 require __DIR__ . '/../email/MailService.php';
+
+                $usuario = [
+                'nome'  => $nome,
+                'email' => $email
+         ];
+
+    MailService::novoUsuario($usuario);
+
+    $msg = "Cadastro enviado com sucesso! Aguarde aprovação, Você recebera uma notificação por email.";
+    echo $html;
                 
             } else {
                 $msg = "Erro ao realizar cadastro.";

@@ -8,7 +8,7 @@ require __DIR__ . '/config.php';
  */
 
 $codigo = $_GET['codigo'] ?? null;
-$indicador = 1; // fallback padrão
+$indicador = 1; // fallback padrï¿½o
 
 if ($codigo) {
     $stmt = $pdo->prepare("SELECT id FROM usuarios WHERE codigo_indicacao = ?");
@@ -20,13 +20,13 @@ if ($codigo) {
     }
 }
 
-// (opcional) salvar na sessão
+// (opcional) salvar na sessï¿½o
 $_SESSION['indicador'] = $indicador;
 
 
 /**
  * ==========================
- * BUSCA SERVIÇOS
+ * BUSCA SERVIï¿½OS
  * ==========================
  */
 $servicos = $pdo->query("
@@ -41,38 +41,55 @@ $servicos = $pdo->query("
  * SALVAR INDICADO
  * ==========================
  */
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-$stmt = $pdo->prepare("
-    INSERT INTO projetos (
-        indicador_id,
-        nome,
-        email,
-        telefone,
-        servico_id,
-        servicos_name
-    ) VALUES (
-        ?, ?, ?, ?, ?, ?
-    )
-");
+    $stmt = $pdo->prepare("
+        INSERT INTO projetos (
+            indicador_id,
+            nome,
+            email,
+            telefone,
+            servico_id,
+            servicos_name
+        ) VALUES (
+            ?, ?, ?, ?, ?, ?
+        )
+    ");
 
-$stmt->execute([
-    $indicador,
-    trim($_POST['nome']),
-    trim($_POST['email']),
-    trim($_POST['telefone']),
-    (int)$_POST['servico'],
-    trim($_POST['servicos_name'])
-]);
+    if ($stmt->execute([
+        $indicador,
+        trim($_POST['nome']),
+        trim($_POST['email']),
+        trim($_POST['telefone']),
+        (int)$_POST['servico'],
+        trim($_POST['servicos_name'])
+    ])) {
 
+        // ðŸ‘‰ Buscar dados do indicador
+        $busca = $pdo->prepare("SELECT nome, email FROM usuarios WHERE id = ?");
+        $busca->execute([$indicador]);
+        $dadosIndicador = $busca->fetch(PDO::FETCH_ASSOC);
 
-    // Email simples (funciona em VPS configurada)
-    mail(
-        $_POST['email'],
-        'Recebemos seu contato',
-        'Nossa equipe entrará em contato em breve.'
-    );
+require __DIR__ . '/../email/MailService.php';
 
-    echo "Contato enviado com sucesso!";
+        $indicadorArr = [
+            'nome'  => $dadosIndicador['nome'],
+            'email' => $dadosIndicador['email']
+        ];
+
+        $indicadoArr = [
+            'nome'  => trim($_POST['nome']),
+            'email' => trim($_POST['email'])
+        ];
+
+        try {
+            MailService::novoIndicado($indicadorArr, $indicadoArr);
+        } catch (Exception $e) {
+            error_log("Erro email indicado: " . $e->getMessage());
+        }
+
+        echo "Contato enviado com sucesso!";
+    }
 }
 ?>

@@ -8,7 +8,7 @@ require '../api/dash_back.php';
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Dashboard • Sistema</title>
+    <title>Dashboard adm</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <!-- Fonte -->
@@ -75,7 +75,7 @@ require '../api/dash_back.php';
             color:var(--text);
         }
 
-        /* Conteúdo */
+        /* Conteï¿½do */
         main{
             padding:28px;
         }
@@ -189,21 +189,21 @@ require '../api/dash_back.php';
 <div class="layout">
     <!-- SIDEBAR -->
     <aside>
-        <div class="brand">CLUBE INDICAÇOES</div>
+        <div class="brand">CLUBE INDICAÃ‡OES</div>
         <nav class="menu">
             <a href="dashboard.php" class="active">Dashboard</a>
-            <a href="pages/projetos.php">indicaçoes</a>
+            <a href="pages/projetos.php">indicaÃ§oes</a>
             <a href="pages/financeiro.php">Financeiro</a>
             <a href="pages/indicadores.php">Indicadores</a>
-            <a href="pages/cadastrar_servico.php">cadastrar Serviços</a>
+            <a href="pages/cadastrar_servico.php">cadastrar ServiÃ§os</a>
         </nav>
     </aside>
 
-    <!-- CONTEÚDO -->
+    <!-- CONTEï¿½DO -->
     <main>
         <div class="topbar">
-            <h1>Visão Geral</h1>
-            <div class="user">Bem-vindo, <span class="user-name"><?= htmlspecialchars($user['nome'] ?? 'Usuário') ?></span></div>
+            <h1>VisÃ£o Geral</h1>
+            <div class="user">Bem-vindo, <span class="user-name"><?= htmlspecialchars($user['nome'] ?? 'Usuï¿½rio') ?></span></div>
         </div>
 
         <section class="cards">
@@ -212,7 +212,7 @@ require '../api/dash_back.php';
                 <h2><?= $resumo['quantidade_projetos'] ?? 0 ?></h2>
             </div>
             <div class="card">
-                <span>Media de aprovação por indicação</span>
+                <span>Media de aprovados por INDICAÃ‡OES</span>
                 <h2><?= isset($resumo['margem_media']) ? number_format($resumo['margem_media'], 1, ',', '.') : '0,0' ?>%</h2>
             </div>
             <div class="card">
@@ -220,19 +220,19 @@ require '../api/dash_back.php';
                 <h2>R$ <?= number_format($resumo['lucro_total'] ?? 0, 2, ',', '.') ?></h2>
             </div>
             <div class="card">
-                <span>Projetos Concluídos</span>
+                <span>Projetos Concluidos</span>
                 <h2><?= $resumo['quantidade_projetos'] ?? 0 ?></h2>
             </div>
         </section>
 
         <section class="grid">
   <div class="panel">
-            <h3>Últimos Projetos</h3>
+            <h3>Ãšltimos Projetos</h3>
             <table>
                 <thead>
                     <tr>
                         <th>Projeto</th>
-                        <th>Serviço</th>
+                        <th>ServiÃ§o</th>
                         <th>Indicador</th>
                         <th>Valor</th>
                         <th>Status</th>
@@ -249,7 +249,7 @@ require '../api/dash_back.php';
                                 <td>
                                     <?php 
                                   //  $status = strtolower($projeto['status'] ?? 'pendente');
-                                  //  $status_class = 'pendente'; // padrão
+                                  //  $status_class = 'pendente'; // padrï¿½o
                                     
                                   //  if($projeto['pago'] == 1 || strpos($status, 'conclu') !== false) {
                                   //      $status_class = 'ok';
@@ -262,7 +262,7 @@ require '../api/dash_back.php';
                                   //  }
                                  if ($projeto['status'] === 'necociacao'){
                                                               
-                                            $pp = 'negociação';
+                                            $pp = 'negociaï¿½ï¿½o';
                                             $status_class = 'pendente';
 
                                        
@@ -302,9 +302,9 @@ require '../api/dash_back.php';
             <div class="panel">
                 <h3>Resumo Financeiro</h3>
                 <p style="color:var(--muted); font-size:14px; line-height:1.6">
-                    Receita do mês atual acima da média.<br><br>
-                    <strong style="color:var(--text)">R$ <?= number_format($resumo['lucro_total'] ?? 0, 2, ',', '.') ?></strong> faturados até agora.
-                   <br> pago em comissão <strong style="color:var(--text)">  R$ <?= number_format($resumo['total_comissoes'] ?? 0, 2, ',', '.') ?></strong>
+                    Receita do mÃªs atual acima da mÃ©dia.<br><br>
+                    <strong style="color:var(--text)">R$ <?= number_format($resumo['lucro_total'] ?? 0, 2, ',', '.') ?></strong> faturados atï¿½ agora.
+                   <br> custo indicadores <strong style="color:var(--text)">  R$ <?= number_format($resumo['total_comissoes'] ?? 0, 2, ',', '.') ?></strong>
                 </p>
             </div>
         </section>

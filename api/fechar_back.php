@@ -22,21 +22,21 @@ if ($projeto['status'] == 'fechado') {
 }
 
 // Processar o fechamento - Agora aceita qualquer POST com 'valor'
+// Processar o fechamento - Agora aceita qualquer POST com 'valor'
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-    // Verificar se valor foi enviado (não precisa mais do botão 'fechar')
+
     if (isset($_POST['valor'])) {
+
         $valor = filter_input(INPUT_POST, 'valor', FILTER_VALIDATE_FLOAT);
-        
+
         if (!$valor || $valor <= 0) {
             $erro = 'Por favor, insira um valor válido maior que zero.';
         } else {
             try {
+
                 // Iniciar transação
                 $pdo->beginTransaction();
-                
-                // DEBUG: Mostrar dados
-                echo "<pre>DEBUG: Fechando projeto $projeto_id com valor $valor</pre>";
-                
+
                 // Atualizar projeto com valor e status
                 $query = "UPDATE projetos SET 
                           valor = ?, 
@@ -45,46 +45,76 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                           WHERE id = ?";
                 $stmt = $pdo->prepare($query);
                 $stmt->execute([$valor, $projeto_id]);
-                
-                $rows = $stmt->rowCount();
-                echo "<pre>DEBUG: Projeto atualizado. Linhas afetadas: $rows</pre>";
-                
+
                 // Calcular comissão
                 $comissao = 0;
+
                 if ($projeto['servico_id'] && $projeto['porcentagem'] > 0) {
+
                     $comissao = ($valor * $projeto['porcentagem']) / 100;
-                    
+
                     // Atualizar comissão no projeto
                     $query = "UPDATE projetos SET comissao = ? WHERE id = ?";
                     $stmt = $pdo->prepare($query);
                     $stmt->execute([$comissao, $projeto_id]);
-                    
-                    echo "<pre>DEBUG: Comissão calculada: R$ $comissao</pre>";
-                    
-                    // Se houver indicador
+
+                    // Registrar comissão
                     if ($projeto['indicador_id']) {
-                        // Primeiro verifique se a tabela comissoes existe
                         try {
                             $query = "INSERT INTO comissoes (projeto_id, indicador_id, valor, status) 
                                       VALUES (?, ?, ?, 'pendente')";
                             $stmt = $pdo->prepare($query);
                             $stmt->execute([$projeto_id, $projeto['indicador_id'], $comissao]);
-                            echo "<pre>DEBUG: Comissão registrada na tabela comissoes</pre>";
                         } catch (Exception $e) {
-                            echo "<pre>DEBUG: Não foi possível inserir na tabela comissoes: " . $e->getMessage() . "</pre>";
-                            // Continue mesmo se falhar
+                            error_log("Erro ao inserir comissão: " . $e->getMessage());
                         }
                     }
                 }
-                
+
                 // Commit da transação
                 $pdo->commit();
-                echo '<pre>DEBUG: Transação completada com sucesso</pre>';
-                
-                // Redirecionar
+
+                // ✅ EMAIL - PROJETO ACEITO
+                if (!empty($projeto['indicador_id'])) {
+
+                    $busca = $pdo->prepare("
+                        SELECT 
+                            p.nome,
+                            p.servicos_name,
+                            u.nome AS indicador_nome,
+                            u.email AS indicador_email
+                        FROM projetos p
+                        JOIN usuarios u ON u.id = p.indicador_id
+                        WHERE p.id = ?
+                    ");
+
+                    $busca->execute([$projeto_id]);
+                    $dadosEmail = $busca->fetch(PDO::FETCH_ASSOC);
+
+                    if ($dadosEmail) {
+                        require __DIR__ . '/../email/MailService.php';
+
+                        try {
+                            MailService::projetoAceito(
+                                [
+                                    'nome'  => $dadosEmail['indicador_nome'],
+                                    'email' => $dadosEmail['indicador_email']
+                                ],
+                                [
+                                    'nome'    => $dadosEmail['nome'],
+                                    'servico' => $dadosEmail['servicos_name']
+                                ]
+                            );
+                        } catch (Exception $e) {
+                            error_log("Erro email aceite: " . $e->getMessage());
+                        }
+                    }
+                }
+
+                // Mensagem
                 $_SESSION['mensagem'] = 'Projeto fechado com sucesso! Comissão: R$ ' . number_format($comissao, 2, ',', '.');
-                
-                // Verificar se é redirecionamento ou AJAX
+
+                // Redirecionar
                 if (!headers_sent()) {
                     header('Location: projetos.php');
                     exit;
@@ -92,17 +122,19 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                     echo '<script>alert("Projeto fechado com sucesso!"); window.location.href = "../painel.php";</script>';
                     exit;
                 }
-                
+
             } catch (Exception $e) {
+
                 if ($pdo->inTransaction()) {
                     $pdo->rollBack();
                 }
+
                 $erro = 'Erro ao fechar projeto: ' . $e->getMessage();
-                echo "<pre>DEBUG: Erro: " . $e->getMessage() . "</pre>";
             }
         }
     } else {
         $erro = 'Valor não informado.';
     }
 }
+
 ?>

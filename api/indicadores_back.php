@@ -31,27 +31,42 @@ $taxaAprovacao = $totalIndicadores > 0 ? ($aprovados / $totalIndicadores) * 100 
 if (isset($_GET['aprovar'])) {
     $id = intval($_GET['aprovar']);
     
-    // Verificar se o usuário é realmente um indicador
-    $query = "SELECT tipo FROM usuarios WHERE id = ?";
+    // Buscar dados do usuário
+    $query = "SELECT nome, email, tipo FROM usuarios WHERE id = ?";
     $stmt = $pdo->prepare($query);
     $stmt->execute([$id]);
-    $usuario = $stmt->fetch();
+    $usuario = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if ($usuario && $usuario['tipo'] == 'indicador') {
         $query = "UPDATE usuarios SET aprovado = 1 WHERE id = ?";
         $stmt = $pdo->prepare($query);
-        $stmt->execute([$id]);
         
-        // Atualizar estatísticas localmente
-        $aprovados++;
-        $pendentes--;
-        $taxaAprovacao = $totalIndicadores > 0 ? ($aprovados / $totalIndicadores) * 100 : 0;
+        if ($stmt->execute([$id])) {
+
+            // 👉 Email de aprovação
+            require __DIR__ . '/../email/MailService.php';
+
+            try {
+                MailService::usuarioAprovado([
+                    'nome'  => $usuario['nome'],
+                    'email' => $usuario['email']
+                ]);
+            } catch (Exception $e) {
+                error_log("Erro email aprovação: " . $e->getMessage());
+            }
+
+            // Atualizar estatísticas localmente
+            $aprovados++;
+            $pendentes--;
+            $taxaAprovacao = $totalIndicadores > 0 ? ($aprovados / $totalIndicadores) * 100 : 0;
+        }
     }
     
     // Redirecionar para evitar reenvio
     header('Location: indicadores.php');
     exit;
 }
+
 
 // Reprovar indicador
 if (isset($_GET['reprovar'])) {

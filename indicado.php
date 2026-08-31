@@ -547,11 +547,11 @@
                 </p>
             </div>
             
-            <?php if(!empty($msg)): ?>
-                <div class="message <?php echo strpos(strtolower($msg), 'sucesso') !== false ? 'success' : 'warning'; ?>">
-                    <?= $msg ?>
+        <!--    <//?php if(!empty($msg)): ?>
+                <div class="message <//?php echo strpos(strtolower($msg), 'sucesso') !== false ? 'success' : 'warning'; ?>">
+                    <//?= $msg ?>
                 </div>
-            <?php endif; ?>
+            <//?php endif; ?>-->
             
             <form method="post">
                 <div class="form-group">
@@ -624,6 +624,11 @@
                     <a href="#">Termos de Uso</a> e <a href="#">Política de Privacidade</a>. 
                     Seus dados estão seguros conosco.
                 </div>
+                 <?php if(!empty($msg)): ?>
+                <div class="message <?php echo strpos(strtolower($msg), 'sucesso') !== false ? 'success' : 'warning'; ?>">
+                    <?= $msg ?>
+                </div>
+            <?php endif; ?>
             </form>
             
             <div class="trust-badges">

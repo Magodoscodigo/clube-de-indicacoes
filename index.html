@@ -1,24 +1,23 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
+<head> 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clube de Indicações - G&C Tecnologia</title>
-    <meta name="description" content="Programa de indicações da G&C Tecnologia. Indique novos clientes e ganhe comissões.">
-    <meta name="author" content="G&C Tecnologia">
+    <title>Indicações - CentralMedia.br</title>
+    <meta name="description" content="Programa de indicações da CentralMedia.br, Indique novos clientes e ganhe comissões.">
+    <meta name="author" content="CentralMedia.br">
     
     <!-- Open Graph -->
-    <meta property="og:title" content="Clube de Indicações - G&C Tecnologia">
+    <meta property="og:title" content="Clube de Indicações - CentralMedia.br">
     <meta property="og:description" content="Indique novos clientes para serviços digitais e ganhe comissões">
     <meta property="og:type" content="website">
-    <meta property="og:image" content="https://gctecnologia.com.br/og-image.jpg">
-    <meta property="og:url" content="https://gctecnologia.com.br/indicacoes">
+
 
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="Clube de Indicações - G&C Tecnologia">
+    <meta name="twitter:title" content="Clube de Indicações - CentralMedia.br">
     <meta name="twitter:description" content="Indique novos clientes para serviços digitais e ganhe comissões">
-    <meta name="twitter:image" content="https://gctecnologia.com.br/twitter-image.jpg">
+
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -30,42 +29,137 @@
 </head>
 <body>
     <!-- Header -->
-    <header class="gradient-glass">
-        <div class="container">
-            <div class="flex items-center justify-between h-16 md:h-20">
-                <a class="flex items-center gap-3" href="index.html">
-                    <div class=" h-10 w-10 rounded-lg gradient-primary flex items-center justify-center">
-                         <span class="text-primary-foreground font-bold text-lg"><img class="h-10s" src="assets/mascote 2.0.png" alt="logo g&c Tecnologia"></span>
-                    </div>
-                    <div class="flex flex-col">
-                        <span class="font-bold text-lg text-foreground leading-tight">Clube de Indicações</span>
-                        <span class="text-xs text-muted-foreground">G&C Tecnologia</span>
-                    </div>
-                </a>
-                
-                <nav class="tt   items-center gap-8">
-                    <a href="index.html" class="ttt text-sm font-medium transition-colors  active ">Início</a>
-                    <a href="#como-funciona" class=" ttt text-sm font-medium transition-colors hover:text-primary">Como Funciona</a>
-                    <a href="#beneficios" class="ttt text-sm font-medium transition-colors hover:text-primary">Benefícios</a>
-                    <a href="#regras" class="text-sm font-medium transition-colors hover:text-primary">Regras</a>
-                </nav>
-                
-                <div class="hidden md:flex items-center gap-3">
-                    <a class="btn btn-secondary" href="indicador/dashboard.php">Entrar</a>
-                    <a class="btn btn-primary" href="cadastrar_indicador.php">Começar Agora</a>
+<header class="gradient-glass relative">
+    <div class="container">
+        <div class="flex items-center justify-between h-16 md:h-20">
+            <a class="flex items-center gap-3" href="index.html">
+                <div class="h-10 w-10 rounded-lg gradient-primary flex items-center justify-center">
+                    <span class="text-primary-foreground font-bold text-lg">
+                        <img class="h-10s" src="assets/logo.jpeg" alt="logo CentralMedia.br">
+                    </span>
                 </div>
-                
-                <button class="md:hidden p-2 rounded-lg hover:bg-secondary transition-colors" aria-label="Toggle menu">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="4" x2="20" y1="12" y2="12"></line>
-                        <line x1="4" x2="20" y1="6" y2="6"></line>
-                        <line x1="4" x2="20" y1="18" y2="18"></line>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </header>
+                <div class="flex flex-col">
+                    <span class="font-bold text-lg text-foreground leading-tight">Clube de Indicaçoes</span>
+                    <span class="text-xs text-muted-foreground">CentralMedia.br</span>
+                </div>
+            </a>
 
+            <nav class="tt hidden md:flex items-center gap-8">
+                <a href="index.html" class="ttt text-sm font-medium transition-colors active">Inicio</a>
+                <a href="#como-funciona" class="ttt text-sm font-medium transition-colors hover:text-primary">Como Funciona</a>
+                <a href="#beneficios" class="ttt text-sm font-medium transition-colors hover:text-primary">Beneficios</a>
+                <a href="#regras" class="text-sm font-medium transition-colors hover:text-primary">Regras</a>
+            </nav>
+
+            <div class="hidden md:flex items-center gap-3">
+                <a class="btn btn-secondary" href="indicador/dashboard.php">Entrar</a>
+                <a class="btn btn-primary" href="cadastrar_indicador.php">Começar Agora</a>
+            </div>
+
+            <!-- BOT�O MOBILE -->
+            <button id="btnMenu" class="btn-menu md:hidden">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MENU MOBILE -->
+    <div id="menuMobile" class="menu-mobile">
+        <nav>
+            <a href="index.html">Inicio</a>
+            <a href="#como-funciona">Como Funciona</a>
+            <a href="#beneficios">Beneficios</a>
+            <a href="#regras">Regras</a>
+
+            <div class="menu-actions">
+                <a class="btn btn-secondary" href="indicador/dashboard.php">Entrar</a>
+                <a class="btn btn-primary" href="cadastrar_indicador.php">Começar Agora</a>
+            </div>
+        </nav>
+    </div>
+</header>
+<style>
+
+/* ===== BOT�O HAMBURGER ===== */
+.btn-menu {
+    width: 36px;
+    height: 36px;
+    display: none;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-menu span {
+    height: 2px;
+    width: 100%;
+    background: currentColor;
+    border-radius: 2px;
+    transition: .3s;
+}
+
+/* ===== MENU MOBILE ===== */
+.menu-mobile {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 100%;
+    background: rgba(15,23,42,.85);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid rgba(255,255,255,.1);
+    transform: translateY(-20px);
+    opacity: 0;
+    pointer-events: none;
+    transition: .3s ease;
+}
+
+.menu-mobile nav {
+    display: flex;
+    flex-direction: column;
+    padding: 20px;
+    gap: 16px;
+}
+
+.menu-mobile a {
+    color: #fff;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+/* ===== ABERTO ===== */
+.menu-mobile.open {
+    transform: translateY(0);
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* ===== MOBILE ===== */
+@media (max-width: 768px) {
+    .btn-menu {
+        display: flex;
+    }
+}
+</style>
+<script>
+const btnMenu = document.getElementById("btnMenu");
+const menuMobile = document.getElementById("menuMobile");
+
+btnMenu.addEventListener("click", () => {
+    menuMobile.classList.toggle("open");
+});
+
+// fecha ao clicar
+menuMobile.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => {
+        menuMobile.classList.remove("open");
+    });
+});
+</script>
     <!-- Hero Section -->
     <main>
         <section class="gradient-hero min-h-[85vh] flex items-center pt-24 overflow-hidden">
@@ -88,7 +182,7 @@
                     
                     <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight animate-fadeInUp">
                         Indique e <span class="text-gradient">Ganhe</span><br>
-                        com a G&C Tecnologia
+                        com a CentralMedia.br
                     </h1>
                     
                     <p class="text-lg md:text-xl text-muted-foreground mb-10 max-w-2xl mx-auto animate-fadeInUp">
@@ -510,9 +604,9 @@
         <div class="footer-container">
             <div class="footer-section">
                 <h2 class="footer-title">Club de Indicações</h2>
-                <p class="footer-subtitle">G&C Tecnologia</p>
+                <p class="footer-subtitle">CentralMedia.br</p>
                 <p class="footer-description">
-                    Programa de indicações da G&C Tecnologia. Indique novos clientes para serviços de criação de sites, identidade visual e consultoria digital, e ganhe comissões.
+                    Programa de indicações da CentralMedia.br. Indique novos clientes para serviços de criação de sites, identidade visual e consultoria digital, e ganhe comissões.
                 </p>
             </div>
             
@@ -529,8 +623,8 @@
             <div class="footer-section">
                 <h3 class="footer-subtitle">Contato</h3>
                 <div class="contact-info">
-                    <p><a href="mailto:contato@gctecnologia.com.br">contato@gctecnologia.com.br</a></p>
-                    <p><a href="tel:11999999999">(11) 99999-9999</a></p>
+                    <p><a href="mailto:contato@CentralMedia.com.br">contato@CentralMedia.com.br</a></p>
+                    <p><a href="tel:11999999999">(11) 91025-7940</a></p>
                     <p>Brasil</p>
                 </div>
             </div>
@@ -538,7 +632,7 @@
         
         <div class="footer-bottom">
             <div class="copyright">
-                © 2026 G&C Tecnologia. Todos os direitos reservados.
+                © 2026 CentralMedia.br. Todos os direitos reservados.
             </div>
             <div class="legal-links">
                 <a href="#">Termos de Uso</a>
